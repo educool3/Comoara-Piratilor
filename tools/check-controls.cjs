@@ -1,12 +1,12 @@
 const fs=require('fs'),http=require('http'),path=require('path'),assert=require('assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=path.resolve(__dirname,'..'),output=process.env.CONTROL_OUTPUT||path.join(require('os').tmpdir(),'educool-controls');fs.mkdirSync(output,{recursive:true});
+const root=path.resolve(__dirname,'..'),output=process.env.CONTROL_OUTPUT||path.join(require('os').tmpdir(),'educool3-controls');fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const server=http.createServer((q,r)=>{const f=path.join(root,q.url==='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'application/javascript':'audio/mpeg'});r.end(e?'':d)})});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
  try{
   const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true,reducedMotion:'reduce'}),runtime=[];page.on('pageerror',e=>runtime.push(e.message));
-  await page.goto('http://127.0.0.1:'+server.address().port);await page.waitForFunction(()=>typeof S!=='undefined');await page.evaluate(()=>document.fonts.ready);
+  await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>sessionStorage.setItem('educool3-comoara-login-v1','user01'));await page.reload();await page.waitForFunction(()=>typeof S!=='undefined');await page.evaluate(()=>document.fonts.ready);
   await page.evaluate(()=>{['spune','sOk','sNu','sClic','sPremiu','confetti','ton','preincarca','ambianta','opresteAmb','taci','salveaza'].forEach(n=>window[n]=()=>{});S.sunet=false;S.voce=false;S.nume='Ana Ochi-de-Șoim'});
   const reports=[];
   for(const [width,height] of (process.env.CONTROL_SIZES?JSON.parse(process.env.CONTROL_SIZES):[[1920,1080],[3840,2160],[1366,768],[1280,800],[1024,768],[1024,600],[960,540]])){

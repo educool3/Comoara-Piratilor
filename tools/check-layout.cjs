@@ -1,7 +1,7 @@
 const fs=require('fs'), http=require('http'), path=require('path'), assert=require('assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..');
-const output=process.env.LAYOUT_OUTPUT||path.join(require('os').tmpdir(),'educool-layout');
+const output=process.env.LAYOUT_OUTPUT||path.join(require('os').tmpdir(),'educool3-layout');
 fs.mkdirSync(output,{recursive:true});
 async function checkLayout(page,label){
  const issues=await page.evaluate(()=>{
@@ -48,9 +48,10 @@ async function checkLayout(page,label){
   const page=await browser.newPage({hasTouch:true,reducedMotion:'reduce',viewport:{width:1920,height:1080}});
   page.on('pageerror',e=>runtimeErrors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:path.join(output,'start-1920.png')});
-  assert.equal(await page.locator('input[type="password"]').count(),0);
-  await page.waitForFunction(()=>typeof S!=='undefined');await page.evaluate(()=>document.fonts.ready);
+  await page.screenshot({path:path.join(output,'login-1920.png')});
+  assert(await page.locator('#login-wall').isVisible());
+  await page.evaluate(()=>sessionStorage.setItem('educool3-comoara-login-v1','user01'));
+  await page.reload();await page.waitForFunction(()=>typeof S!=='undefined');await page.evaluate(()=>document.fonts.ready);
   const fixtures=await page.evaluate(()=>{
    const noop=function(){};
    ['spune','sOk','sNu','sClic','sPremiu','confetti','ton','preincarca','ambianta','opresteAmb','taci'].forEach(n=>window[n]=noop);

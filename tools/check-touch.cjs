@@ -8,6 +8,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
  try{
   const page=await browser.newPage({hasTouch:true,viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>document.fonts.ready);
+  await page.locator('#login-user').fill('invalid-account');await page.locator('#login-pass').fill('invalid');await page.locator('#login-submit').tap();
+  await page.waitForFunction(()=>document.querySelector('#login-error').textContent.length>0);assert(!(await page.locator('#app').isVisible()));
+  if(process.env.TEST_USER&&process.env.TEST_PASSWORD){
+   await page.locator('#login-user').fill(process.env.TEST_USER);await page.locator('#login-pass').fill(process.env.TEST_PASSWORD);await page.locator('#login-submit').tap();
+  }else{await page.evaluate(()=>sessionStorage.setItem('educool3-comoara-login-v1','user01'));await page.reload()}
+  await page.locator('#login-wall').waitFor({state:'hidden'});
   await page.getByRole('button',{name:'Ecran complet',exact:true}).tap();await page.waitForFunction(()=>!!document.fullscreenElement);
   await page.getByRole('button',{name:'Ieși din ecran complet',exact:true}).tap();await page.waitForFunction(()=>!document.fullscreenElement);
   await page.getByRole('button',{name:/Pornesc în larg/}).tap();await page.locator('#nm').fill('Ana Ochi-de-Șoim');
@@ -50,7 +56,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   const key=page.locator('.tasta').first();await key.scrollIntoViewIfNeeded();const before=await key.boundingBox();await key.tap();const after=await page.locator('.tasta').first().boundingBox();
   assert(Math.abs(before.y-after.y)<2,'Keypad jumped after touch');
   await page.getByRole('button',{name:'Șterge ultimul simbol',exact:true}).tap();assert.equal(await page.evaluate(()=>A.buf.length),0);
-  await page.reload();await page.waitForFunction(()=>typeof S!=='undefined');
-  assert.deepEqual(errors,[]);console.log('PASS: direct start, touch targets, journal, voice, sound, world selection, all six islands, fullscreen labels and film continuity, keypad scroll, delete, saved game reload; no runtime errors');
+  await page.reload();await page.locator('#login-wall').waitFor({state:'hidden'});await page.getByRole('button',{name:'Ieșire din cont',exact:true}).tap();await page.locator('#login-wall').waitFor({state:'visible'});
+  assert.deepEqual(errors,[]);console.log('PASS: login, touch targets, journal, voice, sound, world selection, all six islands, fullscreen labels and film continuity, keypad scroll, delete, session reload and logout; no runtime errors');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ro" class="login-blocat">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -439,15 +439,48 @@ input.text:focus{outline:none;border-color:var(--alama-2)}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
 
+/* Login simplu pentru GitHub Pages: bariera vizuala, nu autentificare pe server. */
+html.login-blocat #app,html.login-blocat #mare,html.login-blocat #voal{display:none!important}
+#login-wall{position:fixed;z-index:100;top:0;left:0;width:100%;height:100%;overflow:auto;padding:1.25rem;background:radial-gradient(ellipse at 50% 15%,#1b5570,#08202f 75%);display:flex;align-items:center;justify-content:center;font-size:1rem}
+#login-wall[hidden]{display:none}
+.login-card{width:100%;max-width:27rem;flex-shrink:0;margin:auto;background:#f0e2c0;color:#33200f;border:1px solid #c2a87b;border-radius:1rem;padding:1.75rem;box-shadow:0 20px 65px #0006}
+.login-emblem{text-align:center;font-size:2.6rem;margin-bottom:.75rem}
+.login-card h1{font-size:1.85rem;text-align:center;line-height:1.2}
+.login-card .login-subtitle{text-align:center;margin:.75rem 0 1.5rem;color:#71512f}
+.login-card label{display:block;font-weight:800;margin:1rem 0 .4rem}
+.login-card input{display:block;width:100%;min-height:3rem;padding:.75rem;border:1px solid #b99c68;border-radius:8px;background:#fffaf0;color:#33200f;font:inherit;user-select:text;-webkit-user-select:text}
+.login-card input:focus{outline:3px solid #1b5570;outline-offset:2px}
+.login-card button[type=submit]{width:100%;min-height:3rem;margin-top:1.1rem;border-radius:8px;background:#10394f;color:#fff;font-weight:800;padding:.75rem}
+.login-card button:disabled{opacity:.65;cursor:wait}
+#login-error{min-height:1.5rem;margin-top:.75rem;color:#9a241c;font-weight:700}
+@media(max-width:480px){.login-card{padding:1.25rem}.login-card h1{font-size:1.65rem}}
+
 </style>
 
+
+<section id="login-wall" aria-labelledby="login-title">
+  <div class="login-card">
+    <div class="login-emblem" aria-hidden="true">⚓</div>
+    <h1 id="login-title">Comoara Piratului</h1>
+    <p class="login-subtitle">Intră în cont pentru a începe aventura.</p>
+    <form id="login-form">
+      <label for="login-user">Utilizator</label>
+      <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40">
+      <label for="login-pass">Parolă</label>
+      <input id="login-pass" name="password" type="password" autocomplete="current-password" required maxlength="128">
+      <button type="submit" id="login-submit">Intră în aventură</button>
+      <p id="login-error" role="alert" aria-live="polite"></p>
+    </form>
+    <noscript>Activează JavaScript în browser pentru a te autentifica.</noscript>
+  </div>
+</section>
 
 <canvas id="mare" aria-hidden="true"></canvas>
 <main id="app"></main>
 <div id="voal"></div>
 
 <script src="audio/manifest.js"></script>
-<script>
+<script id="adventure-source" type="text/plain">
 /* ═══════════ PERSONAJE ═══════════ */
 var COCO={n:'Coco, papagalul',e:'🦜'};
 var PESCARUS={n:'Un pescăruș grăbit',e:'🐦'};
@@ -1264,7 +1297,7 @@ function numeLume(k){ return k?NUME_LUMI[k-1]:'Mările Uitate'; }
 function emojiLume(k){ return k?EMOJI_LUMI[(k*7)%EMOJI_LUMI.length]:'🗺️'; }
 
 /* ═══════════ STARE ═══════════ */
-var CHEIE='educool3-comoara-v1';
+var CHEIE='educool3-comoara-v2-'+document.documentElement.getAttribute('data-login-user');
 var S,A={},GEN=0;
 
 /* progresul dintr-o lume: stă pe S cât timp lumea e deschisă și se copiază în S.prog[lume] la salvare */
@@ -2094,6 +2127,16 @@ function render(){
   app().innerHTML=bara()+c;
   app().setAttribute('data-vedere',vedere);
   app().setAttribute('data-feedback',feedback);
+  var logout=document.createElement('button');
+  logout.type='button';
+  logout.className='mic-btn logout-btn';
+  logout.title='Ieșire din cont';
+  logout.setAttribute('aria-label','Ieșire din cont');
+  logout.innerHTML='↪<span class="cuv"> Ieșire</span>';
+  logout.onclick=window.comoaraLogout;
+  var rail=app().querySelector('.rail-actiuni');
+  if(rail)rail.appendChild(logout);
+  else{logout.className='buton linistit logout-btn';app().querySelector('.pod').appendChild(logout);}
   var corpNou=app().querySelector('.corp');
   if(corpNou)corpNou.scrollTop=derulare;
 
@@ -2962,3 +3005,74 @@ render();
 </script>
 
 
+<script>
+(function(){
+  'use strict';
+  // Client-side gate only. Repository and assets remain public on GitHub Pages.
+  // Lista activă de conturi este accounts.json (administrată din pagina admin/);
+  // lista de mai jos e doar rezerva pentru când fișierul nu se poate citi (de ex. file://).
+  var accounts={"user01":"21ea9a7654f837ce6280701162d933e6fb4176c8ca9838063c5f2a9c3a8b69db","user02":"81185b62e5941a7ef45a35efa35e53f4f89ca3e1c57ce00ad3ef92c8a69816cd","user03":"3988e03633095cad921bcf0ab1b1d668de9b8cb0029e37abb44d88a5e6becc39","user04":"b4d695a28f415a742fbf98da853d241b1a901d453ff0e922374ff171c0a26bee","user05":"ef386db61899a9d390fc9afefb9a4a8027acf37d4b3313442cb137afe8978491","user06":"46cec5eef3911750823d11e58a401c2c8467fa0ed0cbb682f8e6dbf9b0c8dd33","user07":"8e76129fee3f73193ce987083f170801c08130c060a4fcd94134a610408db2b5","user08":"9c2c2181b6ddc16c6ad6ac44e6d1d53e80bf73dde1843c398ea819d39d9db568","user09":"6acaa4f7fe319446816957737c418241fc2bc58475feddc264d27bf96175bf25","user10":"b0bb9b17ace86528bfe343038fc93713fb0f2d89a5be0a2f5e934d854c6fdc9c","user11":"f477c7fc64ea0ba106e3e644a9c2f210af1c1c5a5ff315c6e203aab2fad0ed83","user12":"11df1fb74225d190c2e4f3647ee38bee7015d65c4d934a4ca687ccdfaac5016f","user13":"19c187de2088260fab0b2c980cf579fe780d7bffb3577cbcfae8a65d565f012a","user14":"5b3be13341a4def3ca2f5689d0dd6e0a92e23de258f3cb3c2bb9d431f2662e3a","user15":"4431ff8121363411f8313e39e433cc9069ca7ba73cdef852db29936c8bf3afe5","user16":"24b461d6ceee1bd22ce45f8c7183aba3e7caa89776202255c8ad1531a47ff5b3","user17":"f139a6bcdfcb64c3a5b9e52145f21bc14172375d2a6c106eee1fddc1bd63ca61","user18":"ea6a29563fc8462517a8e36f7088bd879ff19953fb5c4c9673003329142f9d1d","user19":"e6e043273c2ad5f24f05678170426f2504ee45dcbe43b9a319b420e93b482ebe","user20":"7295fabefd90156c5f97bae11b41b0de61106e02e5a31a42275f029e5035771c","user21":"df7a26673625e7a33a785f81b92b6e19c58261d4505596d09fbeb37f4601e4f0","user22":"fc08c9016fde03136708ee09cefbf9a95a798636ab1cd3ad8d48d6d5ab68f26f","user23":"1a4be957597d1316616f6dc9a6e97f50c3c338a86b5c1a134d8fff47847e947b","user24":"437f4994796ee76e49711d671c1dc82c7014c86ff78f571824ea574c0209c3cf","user25":"038cd78d852e354b4d713f170084f936f916a9a48eca256a3213866fe88e4198","user26":"e51315f8db263f94af67906923606e599a92ece24fd174e9ea64523144c133a9","user27":"561917d75dc975ac43122a84b9df12b80b73509255447b8c429e4b4c2a3376a9","user28":"2b4c48a3bb6868c4cf633d40f19be36f1e7c74550f49f97a450e46888cedb008","user29":"70917f5d0d201e49395ffbaf906401fca3378f4a4798b360089613aa1d2b1096","user30":"1ad34784e8d142f0f9f49f62f7be038c4aef56a0a881be357722d0c5733cebbd","cd01":"6e96da6af4951e33a04766fc92f0274c187da0209d9cb4eaa1f932e4b68c00f5","cd02":"4c9903ef011e5d89b37c2bc0659eafd0fd56a06ac02d5a78a53e0c0cd6293f98","cd03":"70f357a48fc9c353333fa583e7c716132ef32a7c5ff7ec862d06a67b4528e914","cd04":"168c80dabc3a2412704364ad0fe9cc4ee96236fd4b7d3832e5e3e96088156096","cd05":"23cef76f14dd9a457b57b691b7d479b692058a6881b930ad4999a5fe239764ac"};
+  var sessionKey='educool3-comoara-login-v1';
+  var form=document.getElementById('login-form');
+  var error=document.getElementById('login-error');
+  var submit=document.getElementById('login-submit');
+  var users={}; // utilizator -> {hash, reset?}, ca în accounts.json
+  for(var name in accounts) users[name]={hash:accounts[name]};
+  // Se citește la fiecare pornire, ca ștergerile și resetările din admin să ajungă pe toate dispozitivele.
+  var ready=fetch('accounts.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(data){if(data&&data.users)users=data.users;})
+    .catch(function(){/* fără rețea sau file://: rămâne lista de rezervă */});
+  function known(user){return Object.prototype.hasOwnProperty.call(users,user);}
+  window.comoaraLogout=function(){
+    try{sessionStorage.removeItem(sessionKey);}catch(e){}
+    location.reload();
+  };
+  function unlock(user){
+    // Resetare cerută din pagina admin/: se aplică o singură dată pe fiecare dispozitiv.
+    var reset=users[user].reset, resetKey='educool3-comoara-reset-v1-'+user;
+    try{if(reset&&localStorage.getItem(resetKey)!==reset){localStorage.removeItem('educool3-comoara-v2-'+user);localStorage.setItem(resetKey,reset);}}catch(e){}
+    document.documentElement.setAttribute('data-login-user',user);
+    var source=document.getElementById('adventure-source');
+    var script=document.createElement('script');
+    script.textContent=source.textContent;
+    if(document.activeElement)document.activeElement.blur();
+    document.documentElement.classList.remove('login-blocat');
+    document.body.appendChild(script);
+    source.remove();
+    document.getElementById('login-pass').value='';
+    document.getElementById('login-wall').hidden=true;
+    document.documentElement.classList.remove('login-blocat');
+    var first=document.querySelector('#app button');
+    if(first) first.focus();
+  }
+  form.addEventListener('submit',async function(event){
+    event.preventDefault();
+    if(submit.disabled)return;
+    error.textContent='';
+    var user=document.getElementById('login-user').value.trim().toLowerCase();
+    var password=document.getElementById('login-pass').value;
+    submit.disabled=true;
+    try{
+      await ready;
+      var bytes=new TextEncoder().encode(user+':'+password);
+      var digest=await crypto.subtle.digest('SHA-256',bytes);
+      var hash=Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+      if(!known(user)||users[user].hash!==hash){
+        error.textContent='Utilizator sau parolă incorectă.';
+        document.getElementById('login-pass').value='';
+        document.getElementById('login-pass').focus();
+        return;
+      }
+      try{sessionStorage.setItem(sessionKey,user);}catch(e){}
+      unlock(user);
+    }catch(e){error.textContent='Autentificarea nu a reușit. Încearcă într-un browser actualizat.';}
+    finally{submit.disabled=false;}
+  });
+  ready.then(function(){
+    var saved='';
+    try{saved=sessionStorage.getItem(sessionKey)||'';}catch(e){}
+    if(known(saved))unlock(saved);
+  });
+})();
+</script>
